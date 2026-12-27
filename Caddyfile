@@ -1,0 +1,10 @@
+:{$PORT:80} {
+	handle_path /sis/* {
+		reverse_proxy sis-backend.railway.internal:8080
+	}
+	handle {
+		root * /app/dist
+		try_files {path} /index.html
+		file_server
+	}
+}
