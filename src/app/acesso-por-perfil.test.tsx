@@ -80,6 +80,17 @@ describe('A interface adapta-se ao perfil de quem entrou', () => {
     expect(within(areas).queryByText('Anos lectivos')).toBeNull()
   })
 
+  it('gestor de TI: entra nas contas mesmo com 403 nos anos lectivos', async () => {
+    entrarComo('GESTOR_TI')
+    server.use(
+      http.get('/sis/academic-years', () => new HttpResponse(null, { status: 403 })),
+      http.get('/sis/users', () => HttpResponse.json([])),
+    )
+    const { router } = renderizarEm('/definicoes/utilizadores')
+    expect(await menuPrincipal()).toContain('Início')
+    expect(router.state.location.pathname).toBe('/definicoes/utilizadores')
+  })
+
   it('administrador: currículo, professores e anos lectivos; nada de estudantes', async () => {
     entrarComo('ADMIN')
     const { router } = renderizarEm('/estudantes?page=1')
