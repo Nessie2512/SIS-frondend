@@ -159,7 +159,20 @@ export const referenciaSis = {
   anos: () =>
     lista<AnoSis>(
       'academic-years',
-      async (signal) => (await apiSis.GET('/academic-years', { signal })).data!,
+      // Perfis sem leitura académica (GESTOR_TI, FINANCEIRO) recebem 403. A área autenticada
+      // carrega os anos antes de qualquer página, por isso aqui é uma lista vazia e não um erro.
+      async (signal) => {
+        try {
+          const { data } = await apiSis.GET('/academic-years', {
+            headers: { [SEM_AVISO_403]: '1' },
+            signal,
+          })
+          return data!
+        } catch (erro) {
+          if (erro instanceof ApiError && erro.status === 403) return []
+          throw erro
+        }
+      },
       FRESCURA.referencia,
     ),
   disciplinas: (ano?: string | null) =>
